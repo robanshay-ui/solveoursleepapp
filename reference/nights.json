@@ -1,0 +1,188 @@
+[
+  {
+    "wakeDate": "2026-11-26",
+    "tag": "Home",
+    "sleepMinutes": 461,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-11-27",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-11-28",
+    "tag": "Away game",
+    "sleepMinutes": 432,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-11-29",
+    "tag": null,
+    "sleepMinutes": 448,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-11-30",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-01",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-02",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-03",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-04",
+    "tag": "Away game",
+    "sleepMinutes": 443,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-05",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-06",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-07",
+    "tag": null,
+    "sleepMinutes": 387,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-08",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-09",
+    "tag": "Away game",
+    "sleepMinutes": 427,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-10",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-11",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-12",
+    "tag": null,
+    "sleepMinutes": 447,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-13",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-14",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-15",
+    "tag": "Away game",
+    "sleepMinutes": 436,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-16",
+    "tag": null,
+    "sleepMinutes": 438,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-17",
+    "tag": "Home",
+    "sleepMinutes": 464,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-18",
+    "tag": "Home",
+    "sleepMinutes": 439,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-19",
+    "tag": "Away game",
+    "sleepMinutes": 411,
+    "source": "demo",
+    "plan": {
+      "wake": "07:15",
+      "inBedMinutes": 480,
+      "windDownMinutes": 20
+    },
+    "feeling": "Okay"
+  },
+  {
+    "wakeDate": "2026-12-20",
+    "tag": "Home",
+    "sleepMinutes": 486,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-21",
+    "tag": "Home",
+    "sleepMinutes": 458,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-22",
+    "tag": "Away game",
+    "sleepMinutes": 395,
+    "source": "demo",
+    "plan": {
+      "wake": "07:40",
+      "inBedMinutes": 480,
+      "windDownMinutes": 40
+    },
+    "feeling": "Drained"
+  },
+  {
+    "wakeDate": "2026-12-23",
+    "tag": "Home",
+    "sleepMinutes": 440,
+    "source": "demo"
+  },
+  {
+    "wakeDate": "2026-12-24",
+    "tag": "Home",
+    "sleepMinutes": 492,
+    "source": "demo"
+  }
+]

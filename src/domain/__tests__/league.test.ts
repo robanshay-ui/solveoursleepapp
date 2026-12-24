@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-// @ts-expect-error The reference module is plain JavaScript.
 import * as ref from '../../../reference/targets.mjs';
 import * as score from '../score.ts';
 import * as L from '../league.ts';

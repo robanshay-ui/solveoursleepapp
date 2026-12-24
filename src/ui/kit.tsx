@@ -48,6 +48,18 @@ export function IconButton({ icon, label, onPress, disabled, color }: { icon: Ic
 
 /* ---------- Choices ---------- */
 
+/** On web, Space only works on role=button by default. Radios, checkboxes and tabs need it too. */
+const spaceKey = (press: () => void) =>
+  Platform.OS === 'web'
+    ? ({
+        onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+          if (e.key !== ' ') return;
+          e.preventDefault();
+          press();
+        },
+      } as object)
+    : null;
+
 type Option<V extends string> = { value: V; label: string };
 
 export function Choices<V extends string>({ label, options, value, onChange, stretch }: { label: string; options: Option<V>[]; value: V | null; onChange: (v: V) => void; stretch?: boolean }) {
@@ -63,6 +75,7 @@ export function Choices<V extends string>({ label, options, value, onChange, str
             accessibilityState={{ checked: on }}
             aria-checked={on}
             onPress={() => onChange(o.value)}
+            {...spaceKey(() => onChange(o.value))}
             style={({ pressed }) => [styles.choice, stretch && { flexGrow: 1 }, { borderColor: on ? p.strong : p.control, backgroundColor: on ? p.strong : 'transparent', opacity: pressed ? 0.7 : 1 }]}>
             <T v="label" c={on ? p.onStrong : p.ink} center>
               {o.label}
@@ -87,6 +100,7 @@ export function Toggles({ label, options, values, onToggle }: { label: string; o
             accessibilityState={{ checked: on }}
             aria-checked={on}
             onPress={() => onToggle(o.value)}
+            {...spaceKey(() => onToggle(o.value))}
             style={({ pressed }) => [styles.choice, { flexDirection: 'row', gap: 6, borderColor: on ? p.strong : p.control, backgroundColor: on ? p.strong : 'transparent', opacity: pressed ? 0.7 : 1 }]}>
             {on ? <Icon name="check" size={14} color={p.onStrong} weight={2.4} /> : null}
             <T v="label" c={on ? p.onStrong : p.ink}>
@@ -107,7 +121,7 @@ export function Segments<V extends string>({ label, options, value, onChange }: 
       {options.map((o) => {
         const on = o.value === value;
         return (
-          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => onChange(o.value)} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2.5, borderColor: on ? p.mark : 'transparent' }}>
+          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => onChange(o.value)} {...spaceKey(() => onChange(o.value))} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2.5, borderColor: on ? p.mark : 'transparent' }}>
             <T v="strong" c={on ? 'ink' : 'muted'}>
               {o.label}
             </T>
@@ -121,7 +135,7 @@ export function Segments<V extends string>({ label, options, value, onChange }: 
 export function SwitchRow({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) {
   const p = usePalette();
   return (
-    <View style={[styles.row, { minHeight: 56, borderColor: p.line, borderBottomWidth: 1 }]}>
+    <View style={[styles.row, { minHeight: 56 }]}>
       <View style={{ flex: 1, paddingVertical: 10 }}>
         <T v="strong">{label}</T>
         {detail ? <T v="small" c="muted">{detail}</T> : null}
@@ -296,7 +310,7 @@ const styles = StyleSheet.create({
   button: { minHeight: 44, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 10 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 44, borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' },
+  choice: { maxWidth: '100%', minHeight: 44, borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   input: { minHeight: 44, borderWidth: 1.5, borderRadius: 8, textAlign: 'center', fontFamily: font.sansMedium, fontVariant: ['tabular-nums'], paddingVertical: 8 },
 });

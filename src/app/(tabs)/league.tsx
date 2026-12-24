@@ -25,6 +25,9 @@ export default function League() {
   const past = mine.filter((l) => now >= closeOf(l));
   const showcase = open.find((l) => l.mode !== 'shared' && data.slates[l.id]?.locked) ?? past.find((l) => data.slates[l.id]?.locked);
 
+  // The featured week already has its own section above the list.
+  const others = open.filter((l) => l !== showcase);
+
   const line = (l: LeagueType) => {
     const phase = phaseOf(l, data.slates[l.id], now);
     const o = data.outcomes[l.id];
@@ -54,10 +57,10 @@ export default function League() {
         </Section>
       ) : null}
 
-      {open.length ? (
+      {others.length ? (
         <Section style={{ gap: 0 }}>
-          <T v="head" heading style={{ marginBottom: 6 }}>On now</T>
-          {open.map((l) => <Row key={l.id} left={l.name} detail={`${MODE[l.mode]}. ${line(l)}`} onPress={() => router.push(`/league/${l.id}`)} />)}
+          <T v="head" heading style={{ marginBottom: 6 }}>{showcase && open.includes(showcase) ? 'Also on' : 'On now'}</T>
+          {others.map((l, i) => <Row last={i === others.length - 1} key={l.id} left={l.name} detail={`${MODE[l.mode]}. ${line(l)}`} onPress={() => router.push(`/league/${l.id}`)} />)}
         </Section>
       ) : null}
 
@@ -74,13 +77,13 @@ export default function League() {
       {past.length ? (
         <Section style={{ gap: 0 }}>
           <T v="head" heading style={{ marginBottom: 6 }}>Past weeks</T>
-          {past.map((l) => <Row key={l.id} left={l.name} detail={`${fmtRange(l.weekStart, addDays(l.weekStart, 6))}. ${line(l)}`} onPress={() => router.push(`/league/${l.id}`)} />)}
+          {past.map((l, i) => <Row last={i === past.length - 1} key={l.id} left={l.name} detail={`${fmtRange(l.weekStart, addDays(l.weekStart, 6))}. ${line(l)}`} onPress={() => router.push(`/league/${l.id}`)} />)}
         </Section>
       ) : null}
 
       <Section style={{ gap: 0 }}>
         <T v="head" heading style={{ marginBottom: 6 }}>How points work</T>
-        {[['Early, or up to 15 minutes late', '100'], ['Up to 30 minutes late', '75'], ['Up to 45', '50'], ['Up to 60', '25'], ['Later than that', '0']].map(([a, b]) => <Row key={a} left={a!} right={b!} />)}
+        {[['Early, or up to 15 minutes late', '100'], ['Up to 30 minutes late', '75'], ['Up to 45', '50'], ['Up to 60', '25'], ['Later than that', '0']].map(([a, b], i) => <Row last={i === 4} key={a} left={a!} right={b!} />)}
         <View style={{ marginTop: 14 }}>
           <Note>Going to bed earlier never earns extra, and you never need to stay up to hit a target. Scores use the bedtime you report the next morning. They don’t verify sleep, and nothing here is a health recommendation.</Note>
         </View>

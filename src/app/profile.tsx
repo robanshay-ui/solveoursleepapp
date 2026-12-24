@@ -8,12 +8,13 @@ import { ZonePicker } from '@/features/zone-picker.tsx';
 import { plural } from '@/features/words.ts';
 import { deleteProfile, openProfile, patchSettings, update, useData, useStore } from '@/store/store';
 import { Button, Choices, Field, Input, Note, Row, Section, SwitchRow, TimeField } from '@/ui/kit';
-import { SubScreen } from '@/ui/screen';
+import { SubScreen, useGoHome } from '@/ui/screen';
 import { T } from '@/ui/text';
 
 export default function Profile() {
   const data = useData();
   const router = useRouter();
+  const home = useGoHome();
   const { kind } = useStore();
   const demo = kind === 'demo';
   const s = data.settings;
@@ -51,7 +52,7 @@ export default function Profile() {
         <T v="strong">Nickname</T>
         <Input label="Nickname" value={name} onChange={(v) => { setName(v); void patchSettings({ nickname: v.trim() }); }} placeholder="Optional" maxLength={20} />
         <T v="small" c="muted">{demo ? 'You’re in the demo. Its people and nights are made up.' : `${plural(nightCount, 'night')} recorded on this device.`}</T>
-        <Button kind="outline" label={demo ? 'Switch to my own profile' : 'Switch to the demo'} onPress={async () => { await openProfile(demo ? 'local' : 'demo'); router.dismissAll(); }} />
+        <Button kind="outline" label={demo ? 'Switch to my own profile' : 'Switch to the demo'} onPress={async () => { await openProfile(demo ? 'local' : 'demo'); home(); }} />
         {demo ? <Button kind="quiet" label="Demo clock and reset" onPress={() => router.push('/demo')} /> : null}
       </Section>
 

@@ -186,6 +186,12 @@ export function fmtDuration(minutes: number): string {
   return r === 0 ? `${h}h` : `${h}h ${pad(r)}m`;
 }
 
+/** For headlines: "38 minutes", "1h 05m". */
+export function fmtGap(minutes: number): string {
+  const m = Math.round(Math.abs(minutes));
+  return m < 60 ? `${m} minute${m === 1 ? '' : 's'}` : fmtDuration(m);
+}
+
 /** Long form for screen readers. */
 export function sayDuration(minutes: number): string {
   const m = Math.round(Math.abs(minutes));
@@ -199,7 +205,7 @@ export function sayDuration(minutes: number): string {
 export function fmtMinutesClock(total: number): string {
   const m = ((Math.round(total) % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
-  return `${h % 12 || 12}:${pad(m % 60)} ${h < 12 ? 'am' : 'pm'}`;
+  return `${h % 12 || 12}:${pad(m % 60)}\u00a0${h < 12 ? 'am' : 'pm'}`;
 }
 
 export function fmtClock(at: number, zone: string): string {
@@ -211,7 +217,7 @@ export const fmtWeekday = (date: string) => WD[weekday(date)]!;
 export const fmtWeekdayLong = (date: string) => WDL[weekday(date)]!;
 export function fmtDay(date: string): string {
   const [, m, d] = date.split('-').map(Number);
-  return `${MO[m! - 1]} ${d}`;
+  return `${MO[m! - 1]}\u00a0${d}`;
 }
 export const fmtDate = (date: string) => `${fmtWeekday(date)}, ${fmtDay(date)}`;
 export function fmtRange(a: string, b: string): string {

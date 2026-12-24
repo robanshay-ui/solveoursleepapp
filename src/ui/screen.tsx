@@ -8,7 +8,7 @@ import { fmtDay } from '@/domain/time.ts';
 import { IconButton, Note } from './kit';
 import { Icon, Logo } from './icons';
 import { T } from './text';
-import { day, GUTTER, MAX_WIDTH, Tone, usePalette, type Palette } from './theme';
+import { day, GUTTER, MAX_WIDTH, Tone, usePalette, useTextScale, type Palette } from './theme';
 
 /** Phone-width column. On a desktop browser it sits in the middle of the page. */
 export function Column({ children, palette = day }: { children: ReactNode; palette?: Palette }) {
@@ -52,6 +52,7 @@ function TabBody({ children, hero }: { children: ReactNode; hero?: ReactNode }) 
   const p = usePalette();
   const { kind } = useStore();
   const { today } = useClock();
+  const scale = useTextScale();
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 32 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: GUTTER, paddingRight: 10, minHeight: 56 }}>
@@ -63,7 +64,7 @@ function TabBody({ children, hero }: { children: ReactNode; hero?: ReactNode }) 
           <Pressable accessibilityRole="button" accessibilityLabel={`Demo profile, ${fmtDay(today)}. Open demo controls`} onPress={() => router.push('/demo')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
             <View style={{ borderWidth: 1.5, borderColor: p.control, borderStyle: 'dashed', borderRadius: 6, paddingHorizontal: 9, paddingVertical: 4 }}>
               <T v="tiny" num maxFontSizeMultiplier={1.4}>
-                Demo · {fmtDay(today)}
+                {scale > 1.2 ? 'Demo' : `Demo · ${fmtDay(today)}`}
               </T>
             </View>
           </Pressable>
@@ -95,6 +96,15 @@ export function SubScreen({ children, title, palette = day, footer }: { children
 export function useGoBack(fallback: '/' | '/patterns' | '/league' | '/tonight' = '/') {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace(fallback));
+}
+
+/** Back to Today, clearing whatever was stacked on top. Works on a page opened by link too. */
+export function useGoHome() {
+  const router = useRouter();
+  return () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/');
+  };
 }
 
 function SubBody({ children, title, footer }: { children: ReactNode; title: string; footer?: ReactNode }) {

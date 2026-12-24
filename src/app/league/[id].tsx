@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, Share, View } from 'react-native';
+import { Platform, Pressable, Share, useWindowDimensions, View } from 'react-native';
 
 import { newId } from '@/domain/actions.ts';
 import {
@@ -138,7 +138,7 @@ function Ranked({ league, member }: { league: League; member: Membership }) {
       <Section style={{ gap: 0 }}>
         <T v="head" heading>Your private notes</T>
         <T v="small" c="muted" style={{ marginBottom: 6 }}>Delayed bus, sick roommate, extra shift. It won’t change the score, but you’ll remember why.</T>
-        {results.filter((r) => r.night.night <= tonight).map((r) => {
+        {results.filter((r) => r.night.night <= tonight).map((r, i, all) => {
           const note = slate!.notes[r.night.night];
           const e = r.night.night;
           return noteFor === e ? (
@@ -147,7 +147,7 @@ function Ranked({ league, member }: { league: League; member: Membership }) {
               <NoteEditor initial={note ?? ''} onSave={(text) => { void update((d) => { const s = d.slates[league.id]!; const { [e]: _old, ...rest } = s.notes; return { ...d, slates: { ...d.slates, [league.id]: { ...s, notes: text ? { ...rest, [e]: text } : rest } } }; }); setNoteFor(null); }} />
             </View>
           ) : (
-            <Row key={e} left={fmtDate(e)} detail={note ?? 'Add a note'} onPress={() => setNoteFor(e)} />
+            <Row key={e} left={fmtDate(e)} detail={note ?? 'Add a note'} onPress={() => setNoteFor(e)} last={i === all.length - 1} />
           );
         })}
         {results.every((r) => r.night.night > tonight) ? <T c="muted">Notes open once the first night arrives.</T> : null}
@@ -255,6 +255,7 @@ function Rematch({ league, member }: { league: League; member: Membership }) {
 function Shared({ league, member }: { league: League; member: Membership }) {
   const { now, zone } = useClock();
   const p = usePalette();
+  const narrow = useWindowDimensions().width < 354;
   const phase = phaseOf(league, undefined, now);
   const lastEvening = addDays(dateAt(now, zone), -1);
   const passed = weekEvenings(league).filter((e) => e <= lastEvening);
@@ -299,12 +300,12 @@ function Shared({ league, member }: { league: League; member: Membership }) {
         <Section>
           <T v="head" heading>Did it hold on {fmtDate(checking)}?</T>
           <Choices<CheckIn> label="Quiet period check-in" options={[{ value: 'yes', label: 'It held' }, { value: 'no', label: 'Not this time' }, { value: 'unsure', label: 'Unsure' }]} value={member.checkIns[checking] ?? null} onChange={(v) => patchMember(league.id, { checkIns: { ...member.checkIns, [checking]: v } })} />
-          <View style={{ flexDirection: 'row', gap: 4 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {weekEvenings(league).map((e) => {
               const c = member.checkIns[e];
               const can = passed.includes(e);
               return (
-                <Pressable key={e} disabled={!can} accessibilityRole="button" accessibilityState={{ selected: e === checking, disabled: !can }} accessibilityLabel={`${fmtDate(e)}, ${!can ? 'not yet' : c === 'yes' ? 'held' : c === 'no' ? 'not this time' : c ? 'unsure' : 'open'}`} onPress={() => setDay(e)} style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderColor: e === checking ? p.ink : 'transparent' }}>
+                <Pressable key={e} disabled={!can} accessibilityRole="button" accessibilityState={{ selected: e === checking, disabled: !can }} accessibilityLabel={`${fmtDate(e)}, ${!can ? 'not yet' : c === 'yes' ? 'held' : c === 'no' ? 'not this time' : c ? 'unsure' : 'open'}`} onPress={() => setDay(e)} style={{ width: narrow ? '25%' : `${100 / 7}%`, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderColor: e === checking ? p.ink : 'transparent' }}>
                   <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1.8, borderColor: can ? p.ink : p.control, backgroundColor: c === 'yes' ? p.ink : c ? p.line : 'transparent' }} />
                   <T v="tiny" c="muted" maxFontSizeMultiplier={1.1}>{fmtWeekday(e)}</T>
                 </Pressable>

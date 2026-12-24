@@ -8,6 +8,8 @@ import { fmtDate, fmtDuration, fmtMinutesClock, fmtWeekday, partsAt, sayDuration
 import { T } from './text';
 import { series, usePalette } from './theme';
 
+const STACK = 6.5;
+
 export type PlotMode = 'timing' | 'duration';
 
 /** Minutes after noon on the evening date, so a night never wraps around midnight. */
@@ -107,10 +109,10 @@ export function NightsPlot({ nights, mode, selected, onSelect }: { nights: Night
 }
 
 export function sayNight(n: Night): string {
-  if (!n.log) return `${fmtDate(n.wakeDate)}, no record`;
+  if (!n.log) return `Night into ${fmtDate(n.wakeDate)}, no record`;
   const bed = attemptClock(n.log);
   return [
-    fmtDate(n.wakeDate),
+    `Night into ${fmtDate(n.wakeDate)}`,
     n.log.sleepMinutes === null ? 'sleep not recorded' : `${sayDuration(n.log.sleepMinutes)} estimated sleep`,
     bed === null ? 'bedtime not recorded' : `tried to sleep at ${fmtMinutesClock(bed)}`,
   ].join(', ');
@@ -130,7 +132,16 @@ export function SpreadPlot({ sides }: { sides: { label: string; side: Side; colo
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: 14 }}>
       {sides.map(({ label, side, color }) => {
+        // Nights with nearly the same value stack so none is hidden.
         const seen = new Map<number, number>();
+        const dots = side.measured.map((n) => {
+          const m = n.log!.sleepMinutes!;
+          const slot = Math.round(m / 5);
+          const k = seen.get(slot) ?? 0;
+          seen.set(slot, k + 1);
+          return { id: n.eveningId, m, k };
+        });
+        const base = 22 + Math.max(0, ...dots.map((d) => d.k)) * STACK;
         return (
           <View key={side.tagId} accessible accessibilityLabel={`${label}: ${side.mean === null ? 'no measured nights' : `${sayDuration(side.mean)} average over ${side.measured.length} nights, from ${sayDuration(Math.min(...side.measured.map((n) => n.log!.sleepMinutes!)))} to ${sayDuration(Math.max(...side.measured.map((n) => n.log!.sleepMinutes!)))}`}`}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
@@ -140,18 +151,10 @@ export function SpreadPlot({ sides }: { sides: { label: string; side: Side; colo
               </T>
               <T v="head" num>{side.mean === null ? 'None' : fmtDuration(side.mean)}</T>
             </View>
-            <Svg width={width} height={52}>
-              <Line x1={8} x2={width - 8} y1={40} y2={40} stroke={p.line} strokeWidth={1} />
-              {width > 0 &&
-                side.measured.map((n) => {
-                  const m = n.log!.sleepMinutes!;
-                  // Nights with nearly the same value stack so none is hidden.
-                  const slot = Math.round(m / 4);
-                  const k = seen.get(slot) ?? 0;
-                  seen.set(slot, k + 1);
-                  return <Circle key={n.eveningId} cx={x(m)} cy={34 - Math.min(k, 13) * 2.6} r={5} fill={color} fillOpacity={0.85} stroke={p.bg} strokeWidth={1.2} />;
-                })}
-              {width > 0 && side.mean !== null ? <Line x1={x(side.mean)} x2={x(side.mean)} y1={0} y2={48} stroke={p.ink} strokeWidth={2} /> : null}
+            <Svg width={width} height={base + 14}>
+              <Line x1={8} x2={width - 8} y1={base + 8} y2={base + 8} stroke={p.line} strokeWidth={1} />
+              {width > 0 && dots.map((d) => <Circle key={d.id} cx={x(d.m)} cy={base - d.k * STACK} r={4.5} fill={color} stroke={p.bg} strokeWidth={1} />)}
+              {width > 0 && side.mean !== null ? <Line x1={x(side.mean)} x2={x(side.mean)} y1={4} y2={base + 13} stroke={p.ink} strokeWidth={2} /> : null}
             </Svg>
           </View>
         );

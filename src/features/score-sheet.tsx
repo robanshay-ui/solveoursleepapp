@@ -5,7 +5,7 @@ import { fmtClock, fmtDate, fmtWeekday } from '@/domain/time.ts';
 import { T } from '@/ui/text';
 import { usePalette } from '@/ui/theme';
 
-const short = (at: number | null, zone: string) => (at === null ? '' : fmtClock(at, zone).replace(' am', 'a').replace(' pm', 'p'));
+const short = (at: number | null, zone: string) => (at === null ? '' : fmtClock(at, zone).replace(/\s([ap])m$/, '$1'));
 const STATE = { upcoming: 'Ahead', tonight: 'Tonight', log: 'Log it', unknown: 'Unknown', scored: '' } as const;
 
 /** A ruled sheet: one column per night, the week total at the foot. */
@@ -25,7 +25,7 @@ export function ScoreSheet({ results, total }: { results: NightResult[]; total: 
               accessibilityLabel={`${fmtDate(r.night.night)}, target ${fmtClock(r.night.target, r.night.zone)}, ${r.attemptAt === null ? STATE[r.state] : `tried at ${fmtClock(r.attemptAt, r.night.zone)}, ${r.points} points`}`}
               style={{ flex: 1, borderLeftWidth: i ? 1 : 0, borderColor: p.line, alignItems: 'center', backgroundColor: hot ? p.raised : 'transparent' }}>
               <View style={{ alignSelf: 'stretch', borderBottomWidth: 1.5, borderColor: p.ink, paddingVertical: 6 }}>
-                <T v="label" center maxFontSizeMultiplier={1.2} numberOfLines={1}>{fmtWeekday(r.night.night)}</T>
+                <T v="label" fixed center maxFontSizeMultiplier={1.2} numberOfLines={1}>{fmtWeekday(r.night.night)}</T>
               </View>
               <Cell label="Target" value={short(r.night.target, r.night.zone)} />
               <Cell label="Tried" value={r.attemptAt === null ? '–' : short(r.attemptAt, r.night.zone)} />
@@ -41,10 +41,10 @@ export function ScoreSheet({ results, total }: { results: NightResult[]; total: 
         })}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', borderTopWidth: 1.5, borderColor: p.ink, paddingHorizontal: 14, paddingVertical: 8 }} accessible accessibilityLabel={total === null ? `${running} points from ${scored} nights` : `Week total ${total} out of 500`}>
-        <T v="label">{total === null ? `${scored} of 5 nights in` : 'Week total'}</T>
+        <T v="label" style={{ flexShrink: 1 }}>{total === null ? `${scored} of 5 nights in` : 'Week total'}</T>
         <T v="figure" num>
           {total ?? running}
-          <T v="strong" c="muted" num> / {total === null ? scored * 100 : 500}</T>
+          <T v="strong" c="muted" num>{`\u00a0/\u00a0${total === null ? scored * 100 : 500}`}</T>
         </T>
       </View>
     </View>

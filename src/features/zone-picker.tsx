@@ -21,7 +21,7 @@ export function ZonePicker({ value, onChange, label = 'Time zone' }: { value: st
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase().replace(/\s+/g, '_');
   const list = [...new Set([value, deviceZone(), ...ZONES])].filter((z) => z.toLowerCase().includes(q)).slice(0, 6);
-  if (!open) return <Row left={label} right={`${zoneCity(value)} time`} onPress={() => setOpen(true)} />;
+  if (!open) return <Row left={label} right={`${zoneCity(value)} time`} onPress={() => setOpen(true)} last />;
   return (
     <View style={{ paddingVertical: 12, gap: 6 }}>
       <T v="strong">{label}</T>

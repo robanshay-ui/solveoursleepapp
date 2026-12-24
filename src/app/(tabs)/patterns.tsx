@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { experimentView } from '@/domain/experiment.ts';
 import { adherence, bedtimeShift, energyCounts, inBedVsPlan, meanSleep, naps, nightsByWake, strongestPair, timing, type Comparison } from '@/domain/stats.ts';
-import { addDays, fmtClock, fmtDate, fmtDuration, fmtMinutesClock, fmtRange } from '@/domain/time.ts';
+import { addDays, fmtClock, fmtDate, fmtDuration, fmtGap, fmtMinutesClock, fmtRange } from '@/domain/time.ts';
 import { ENERGY, plural } from '@/features/words.ts';
 import { useClock, useData } from '@/store/store';
 import { Button, IconButton, Row, Section, Segments } from '@/ui/kit';
@@ -39,7 +39,8 @@ export default function Patterns() {
           Seven nights at a glance, how steady your bedtime is, and how road nights compare with home ones. It starts with one log.
         </T>
         <Button label="Log last night" onPress={() => router.push('/log')} />
-        {tools(null)}
+        {comparison(null)}
+        {experiments(null)}
       </TabScreen>
     );
 
@@ -73,7 +74,7 @@ export default function Patterns() {
             <Row
               key={n.eveningId}
               label={sayNight(n)}
-              left={fmtDate(n.wakeDate)}
+              left={`Into ${fmtDate(n.wakeDate)}`}
               detail={n.log?.asleepAt != null && n.log.wokeAt != null ? `${fmtClock(n.log.asleepAt, n.log.zone)} to ${fmtClock(n.log.wokeAt, n.log.zone)}` : n.log ? 'No clock times' : 'No record'}
               right={n.log?.sleepMinutes != null ? fmtDuration(n.log.sleepMinutes) : ''}
               onPress={() => router.push(`/night/${n.eveningId}`)}
@@ -87,7 +88,7 @@ export default function Patterns() {
             <IconButton icon="back" label="Earlier night" disabled={at <= 0} onPress={() => setPicked(nights[at - 1]!.eveningId)} />
             <Pressable accessibilityRole="button" accessibilityLabel={`${sayNight(night)}. Open this night`} accessibilityLiveRegion="polite" onPress={() => router.push(`/night/${night.eveningId}`)} style={{ flex: 1, minHeight: 64, justifyContent: 'center', alignItems: 'center' }}>
               <T v="strong" num center>
-                {fmtDate(night.wakeDate)}{night.log?.sleepMinutes != null ? `, ${fmtDuration(night.log.sleepMinutes)}` : ''}
+                Into {fmtDate(night.wakeDate)}{night.log?.sleepMinutes != null ? `, ${fmtDuration(night.log.sleepMinutes)}` : ''}
               </T>
               <T v="small" c="muted" num center>
                 {night.log ? (night.log.asleepAt !== null && night.log.wokeAt !== null ? `${fmtClock(night.log.asleepAt, night.log.zone)} to ${fmtClock(night.log.wokeAt, night.log.zone)}` : 'No clock times') : 'No record'}
@@ -104,17 +105,20 @@ export default function Patterns() {
         </>
       )}
 
-      <Section style={{ marginTop: 22, gap: 0 }}>
+      <View style={{ height: 18 }} />
+      {comparison(pair)}
+
+      <Section style={{ gap: 0 }}>
         <T v="head" heading>Three different questions</T>
         <T v="small" c="muted" style={{ marginBottom: 8 }}>They can disagree, so they never get rolled into one score.</T>
         <Measure title="How long?" value={avg.value === null ? null : fmtDuration(avg.value)} detail={`Average estimated sleep, ${avg.n} of ${avg.of} nights`} />
         <Measure title="How steady?" value={shift.value === null ? null : `${Math.round(shift.value)} min`} detail={`Typical bedtime shift from one night to the next, ${shift.n} of ${shift.of} pairs`} />
-        <Measure title="As planned?" value={kept.value === null ? null : `${kept.value} of ${kept.n}`} detail={kept.n ? `Tried to sleep within 15 minutes of plan, or earlier. ${kept.of - kept.n} nights had no plan or no time` : 'Needs a saved plan and a bedtime for the same night'} last />
+        <Measure title="As planned?" value={kept.value === null ? null : `${kept.value} of ${kept.n}`} detail={kept.n ? `Tried to sleep within 15 minutes of plan, or earlier. ${plural(kept.of - kept.n, 'night')} had no plan or no time` : 'Needs a saved plan and a bedtime for the same night'} last />
       </Section>
 
       <Section>
         <T v="head" heading>
-          {time.shift === null ? 'Weeknights and weekends' : Math.abs(time.shift) < 10 ? 'Weekends keep your weeknight hours.' : `Weekend bedtimes run ${fmtDuration(time.shift)} ${time.shift > 0 ? 'later' : 'earlier'}.`}
+          {time.shift === null ? 'Weeknights and weekends' : Math.abs(time.shift) < 10 ? 'Weekends keep your weeknight hours.' : `Weekend bedtimes run ${fmtGap(time.shift)} ${time.shift > 0 ? 'later' : 'earlier'}.`}
         </T>
         <Grid
           head={['Median', 'Sun to Thu', 'Fri and Sat']}
@@ -158,30 +162,34 @@ export default function Patterns() {
         <T v="small" c="muted">Kept out of every overnight number above.</T>
       </Section>
 
-      {tools(pair)}
+      {experiments(pair)}
       <T v="small" c="muted">{demo ? 'Includes synthetic demo records. ' : ''}Based on what was entered by hand. Estimates, not measurements.</T>
     </TabScreen>
   );
 
-  function tools(found: Comparison | null) {
+  function comparison(found: Comparison | null) {
+    return (
+      <Section>
+        <T v="head" heading>{found?.gap ? `${fmtGap(found.gap)} ${found.gap < 0 ? 'less' : 'more'} on “${data.tagDefs[found.b.tagId]!.label}” nights` : 'Compare similar nights'}</T>
+        {found?.gap ? (
+          <>
+            <SpreadPlot sides={[{ label: data.tagDefs[found.a.tagId]!.label, side: found.a, color: series.a }, { label: data.tagDefs[found.b.tagId]!.label, side: found.b, color: series.b }]} />
+            <T v="small" c="muted">
+              The 28 nights before last night, {fmtRange(found.from, found.to)}. Each dot is one night, the line is the average. {plural(found.untagged, 'night')} had no label.
+            </T>
+          </>
+        ) : (
+          <T c="muted">Two labels with at least four measured nights each will show up here side by side.</T>
+        )}
+        <Button label={found?.gap ? 'Look closer or pick other labels' : 'Choose labels'} icon="next" style={{ justifyContent: 'space-between' }} onPress={() => router.push(found?.gap ? { pathname: '/compare', params: { a: found.a.tagId, b: found.b.tagId } } : '/compare')} />
+      </Section>
+    );
+  }
+
+  function experiments(found: Comparison | null) {
     const running = Object.values(data.experiments).find((e) => e.status === 'running');
     const done = Object.values(data.experiments).filter((e) => e.status === 'finished').sort((a, b) => b.createdAt - a.createdAt);
     return (
-      <>
-        <Section style={{ marginTop: 4 }}>
-          <T v="head" heading>{found?.gap ? `${fmtDuration(found.gap)} ${found.gap < 0 ? 'less' : 'more'} on “${data.tagDefs[found.b.tagId]!.label}” nights` : 'Compare similar nights'}</T>
-          {found?.gap ? (
-            <>
-              <SpreadPlot sides={[{ label: data.tagDefs[found.a.tagId]!.label, side: found.a, color: series.a }, { label: data.tagDefs[found.b.tagId]!.label, side: found.b, color: series.b }]} />
-              <T v="small" c="muted">
-                {fmtRange(found.from, found.to)}. Each dot is one night, the line is the average. {plural(found.untagged, 'night')} had no label.
-              </T>
-            </>
-          ) : (
-            <T c="muted">Two labels with at least four measured nights each will show up here side by side.</T>
-          )}
-          <Button label={found?.gap ? 'Look closer or pick other labels' : 'Choose labels'} icon="next" style={{ justifyContent: 'space-between' }} onPress={() => router.push(found?.gap ? { pathname: '/compare', params: { a: found.a.tagId, b: found.b.tagId } } : '/compare')} />
-        </Section>
         <Section style={{ gap: 8 }}>
           <T v="head" heading>Five-night experiments</T>
           {running ? (
@@ -196,7 +204,6 @@ export default function Patterns() {
             <Row key={e.id} left={e.change} detail={`Finished. You chose to ${e.verdict}`} onPress={() => router.push(`/experiment/${e.id}`)} />
           ))}
         </Section>
-      </>
     );
   }
 }

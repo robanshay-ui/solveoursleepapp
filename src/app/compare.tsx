@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { defaultInput, savedPlan, wakeClockFor } from '@/domain/plan.ts';
 import { compare, MIN_PER_SIDE, wakeClock, type Side } from '@/domain/stats.ts';
-import { addDays, clockToMinutes, fmtDate, fmtDuration, fmtMinutesClock, fmtRange } from '@/domain/time.ts';
+import { addDays, clockToMinutes, fmtDate, fmtDuration, fmtGap, fmtMinutesClock, fmtRange } from '@/domain/time.ts';
 import { energyWord, plural } from '@/features/words.ts';
 import { useClock, useData } from '@/store/store';
 import { Button, Choices, Note, Row, Section, SwitchRow } from '@/ui/kit';
@@ -34,7 +34,7 @@ export default function Compare() {
   const matched = [...c.b.nights].reverse();
 
   return (
-    <SubScreen title={c.gap === null ? `${B} and ${A}` : Math.abs(c.gap) < 5 ? `${B} and ${A} nights look alike` : `${fmtDuration(c.gap)} ${c.gap < 0 ? 'less' : 'more'} on ${B} nights`}>
+    <SubScreen title={c.gap === null ? `${B} and ${A}` : Math.abs(c.gap) < 5 ? `${B} and ${A} nights look alike` : `${fmtGap(c.gap)} ${c.gap < 0 ? 'less' : 'more'} on ${B} nights`}>
       <T c="muted" num>{fmtRange(c.from, c.to)}, the 28 nights before last night.</T>
       <Section first>
         <SpreadPlot sides={[{ label: A, side: c.a, color: series.a }, { label: B, side: c.b, color: series.b }]} />
@@ -78,11 +78,11 @@ export default function Compare() {
           return (
             <View key={n.eveningId}>
               <Row
-                left={fmtDate(n.wakeDate)}
+                left={`Into ${fmtDate(n.wakeDate)}`}
                 detail={[`Energy: ${energyWord(n.log!.energy).toLowerCase()}`, w === null ? 'wake-up not recorded' : `up at ${fmtMinutesClock(w)}`].join(', ')}
                 right={n.log!.sleepMinutes === null ? 'No time' : fmtDuration(n.log!.sleepMinutes)}
                 onPress={() => router.push(`/night/${n.eveningId}`)}
-                last={!!plan}
+                last={!!plan || n === matched.at(-1)}
               />
               {plan ? (
                 <Button kind="outline" style={{ marginBottom: 14 }} label={`Reuse ${fmtDuration(plan.input.windDownMin)} wind-down, ${fmtDuration(plan.input.inBedMin)} in bed`} onPress={() => router.push({ pathname: '/tonight', params: { reuse: n.eveningId, evening: tonight } })} />

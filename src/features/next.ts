@@ -5,7 +5,7 @@ import { closeOf, deadlineOf, phaseOf } from '@/domain/league.ts';
 import { savedPlan } from '@/domain/plan.ts';
 import { overnight, strongestPair } from '@/domain/stats.ts';
 import type { Data } from '@/domain/types.ts';
-import { addDays, DAY, fmtClock, fmtDuration } from '@/domain/time.ts';
+import { addDays, DAY, fmtClock, fmtDuration, fmtGap } from '@/domain/time.ts';
 
 export type NextStep = { headline: string; body: string; action: string; href: Href };
 
@@ -43,7 +43,7 @@ export function nextStep(data: Data, now: number, today: string, tonight: string
   function insight(d: Data, a: string, b: string, gap: number, am: number, bm: number): NextStep {
     const [A, B] = [d.tagDefs[a]!.label, d.tagDefs[b]!.label];
     return {
-      headline: `${fmtDuration(gap).replace(/^(\d+)m$/, '$1 minutes')} ${gap < 0 ? 'less' : 'more'} on “${B}” nights.`,
+      headline: `${fmtGap(gap)} ${gap < 0 ? 'less' : 'more'} on “${B}” nights.`,
       body: `${fmtDuration(bm)} on average, against ${fmtDuration(am)} on “${A}” nights over the last 28 days.`,
       action: 'See every night behind it',
       href: { pathname: '/compare', params: { a, b } },

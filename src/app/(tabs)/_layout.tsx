@@ -53,7 +53,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
       {TABS.map((t) => (
-        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
+        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title, sceneStyle: { backgroundColor: (t.name === 'tonight' ? dusk : t.name === 'league' ? sheet : day).bg } }} />
       ))}
     </Tabs>
   );

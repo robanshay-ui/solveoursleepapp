@@ -14,7 +14,7 @@ import { Button, Choices, Row, Section } from '@/ui/kit';
 import { Landscape } from '@/ui/landscape';
 import { TabScreen } from '@/ui/screen';
 import { T } from '@/ui/text';
-import { GUTTER, useTextScale } from '@/ui/theme';
+import { dusk, GUTTER, Tone, useTextScale } from '@/ui/theme';
 
 export default function Today() {
   const data = useData();
@@ -86,7 +86,10 @@ export default function Today() {
                 Three times and a feeling. Skip anything you don’t remember.
               </T>
             </View>
-            <Button label="Log last night" onPress={() => router.push('/log')} />
+            {/* The dusk accent, because the default button is the same colour as the hill behind it. */}
+            <Tone palette={dusk}>
+              <Button label="Log last night" onPress={() => router.push('/log')} />
+            </Tone>
           </>
         )}
       </View>
@@ -129,15 +132,17 @@ export default function Today() {
             left={`Wind down ${fmtClock(plan.windDownAt, plan.input.zone)}`}
             detail={`Lights out ${fmtClock(plan.lightsOutAt, plan.input.zone)}, up at ${fmtClock(plan.wakeAt, plan.input.zone)}`}
             onPress={() => router.push('/tonight')}
+            last={!slateTonight}
           />
         ) : (
-          <Row left="No plan yet" detail="Set a wake time and work backwards" onPress={() => router.push('/tonight')} />
+          <Row left="No plan yet" detail="Set a wake time and work backwards" onPress={() => router.push('/tonight')} last={!slateTonight} />
         )}
         {slateTonight ? (
           <Row
             left={`League target ${fmtClock(slateTonight.night.target, slateTonight.night.zone)}`}
             detail={`${data.leagues[slateTonight.leagueId]?.name}. Locked, separate from your plan`}
             onPress={() => router.push(`/league/${slateTonight.leagueId}`)}
+            last
           />
         ) : null}
       </Section>
@@ -145,6 +150,12 @@ export default function Today() {
       {log ? (
         <Section style={{ gap: 0 }}>
           <T v="head" heading style={{ marginBottom: 6 }}>Last night’s record</T>
+          {big ? (
+            <>
+              <Row left="Fell asleep" right={log.asleepAt === null ? 'Not recorded' : fmtClock(log.asleepAt, log.zone)} />
+              <Row left="Woke up" right={log.wokeAt === null ? 'Not recorded' : fmtClock(log.wokeAt, log.zone)} />
+            </>
+          ) : null}
           <Row left="Tried to sleep" right={reportWord(log.attempt, log.zone)} />
           <Row left="Put things away" right={reportWord(log.putAway, log.zone)} />
           {log.energy ? <Row left="Energy" right={ENERGY.find((e) => e.value === log.energy)!.label} /> : null}
@@ -162,9 +173,9 @@ export default function Today() {
 
 function Foot({ label, value, right }: { label: string; value: string; right?: boolean }) {
   return (
-    <View style={{ flexShrink: 1 }}>
-      <T v="tiny" c="#DDE6DA" style={right ? { textAlign: 'right' } : undefined} maxFontSizeMultiplier={1.4}>{label}</T>
-      <T v="strong" c="#FFFFFF" num style={right ? { textAlign: 'right' } : undefined} maxFontSizeMultiplier={1.4}>{value}</T>
+    <View>
+      <T fixed v="tiny" c="#DDE6DA" style={right ? { textAlign: 'right' } : undefined} maxFontSizeMultiplier={1.4}>{label}</T>
+      <T fixed v="strong" c="#FFFFFF" num style={right ? { textAlign: 'right' } : undefined} maxFontSizeMultiplier={1.4}>{value}</T>
     </View>
   );
 }

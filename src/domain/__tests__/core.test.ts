@@ -49,9 +49,9 @@ test('shortest clock distance and median cross midnight', () => {
 test('plan example: 7:30 lift minus 45 minutes', () => {
   const c = computePlan(input({ obligation: { label: 'Lift', clock: '07:30', bufferMin: 45 } }));
   assert.ok(c.ok);
-  assert.equal(T.fmtClock(c.wakeAt, NY), '6:45 am');
-  assert.equal(T.fmtClock(c.lightsOutAt, NY), '10:45 pm');
-  assert.equal(T.fmtClock(c.windDownAt, NY), '10:15 pm');
+  assert.equal(T.fmtClock(c.wakeAt, NY), '6:45\u00a0am');
+  assert.equal(T.fmtClock(c.lightsOutAt, NY), '10:45\u00a0pm');
+  assert.equal(T.fmtClock(c.windDownAt, NY), '10:15\u00a0pm');
 });
 
 test('an 11:40 pm arrival conflicts by 85 minutes and revisions never move it', () => {
@@ -76,7 +76,7 @@ test('an 11:40 pm arrival conflicts by 85 minutes and revisions never move it', 
 test('plans use elapsed hours on clock-change nights and report impossible wakes', () => {
   const c = computePlan(input({ eveningId: '2026-03-07', wakeClock: '08:00' }));
   assert.ok(c.ok);
-  assert.equal(T.fmtClock(c.lightsOutAt, NY), '11:00 pm');
+  assert.equal(T.fmtClock(c.lightsOutAt, NY), '11:00\u00a0pm');
   assert.deepEqual(computePlan(input({ eveningId: '2026-03-07', wakeClock: '02:30' })), { ok: false, problem: 'wake-gap' });
   const twice = computePlan(input({ eveningId: '2026-10-31', wakeClock: '01:30' }));
   assert.ok(twice.ok && twice.repeatedWake);

@@ -1,16 +1,15 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { closeOf, deadlineOf, phaseOf } from '@/domain/league.ts';
 import { addDays, DAY, fmtClock, fmtDate, MIN, resolveLocal } from '@/domain/time.ts';
 import { moveDemoClock, openProfile, resetDemo, useClock, useData, useStore } from '@/store/store';
 import { Button, Note, Section, SwitchRow } from '@/ui/kit';
-import { SubScreen } from '@/ui/screen';
+import { SubScreen, useGoHome } from '@/ui/screen';
 import { T } from '@/ui/text';
 
 export default function DemoControls() {
   const data = useData();
-  const router = useRouter();
+  const home = useGoHome();
   const { kind } = useStore();
   const { now, today, zone } = useClock();
   const [fill, setFill] = useState(true);
@@ -42,13 +41,13 @@ export default function DemoControls() {
         {ask ? (
           <Note tone="alert">
             <T v="small">Reset the demo to Dec 24? Everything you changed in the demo goes away. Your own profile isn’t affected.</T>
-            <Button kind="danger" label="Reset the demo" onPress={async () => { await resetDemo(); router.dismissAll(); }} />
+            <Button kind="danger" label="Reset the demo" onPress={async () => { await resetDemo(); home(); }} />
             <Button kind="quiet" label="Never mind" onPress={() => setAsk(false)} />
           </Note>
         ) : (
           <Button kind="danger" label="Reset the demo" onPress={() => setAsk(true)} />
         )}
-        <Button kind="quiet" label="Leave the demo and use my own profile" onPress={async () => { await openProfile('local'); router.dismissAll(); }} />
+        <Button kind="quiet" label="Leave the demo and use my own profile" onPress={async () => { await openProfile('local'); home(); }} />
       </Section>
     </SubScreen>
   );

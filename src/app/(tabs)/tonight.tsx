@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { cancelPlan, savePlan } from '@/domain/actions.ts';
 import { computePlan, defaultInput, reuseRoutine, revisions, savedPlan, wakeClockFor, type PlanProblem } from '@/domain/plan.ts';
 import type { PlanInput } from '@/domain/types.ts';
-import { addDays, fmtClock, fmtDate, fmtDuration, fmtMinutesClock, clockToMinutes, fmtWeekday, fmtWeekdayLong, zoneCity } from '@/domain/time.ts';
+import { addDays, fmtClock, fmtDate, fmtDuration, fmtMinutesClock, clockToMinutes, fmtWeekday, fmtWeekdayLong } from '@/domain/time.ts';
 import { ZonePicker } from '@/features/zone-picker.tsx';
 import { patchSettings, update, useClock, useData } from '@/store/store';
 import { Button, Choices, Field, Input, Note, Row, Section, Segments, Stepper, TimeField } from '@/ui/kit';
@@ -13,7 +13,7 @@ import { Landscape } from '@/ui/landscape';
 import { NightRibbon } from '@/ui/ribbon';
 import { TabScreen } from '@/ui/screen';
 import { T } from '@/ui/text';
-import { dusk, GUTTER, usePalette } from '@/ui/theme';
+import { dusk, GUTTER, usePalette, useTextScale } from '@/ui/theme';
 
 const PROBLEMS: Record<PlanProblem, string> = {
   'wake-gap': 'Clocks jump ahead that morning, so this wake time doesn’t exist. Pick an earlier or later one.',
@@ -40,8 +40,9 @@ export default function Tonight() {
 function Header({ evening, tonight }: { evening: string; tonight: string }) {
   const data = useData();
   const plan = savedPlan(data, evening);
+  const scale = useTextScale();
   return (
-    <Landscape height={236} mood="dusk" sun={plan ? 0.12 : 0.55}>
+    <Landscape height={scale > 1 ? 292 : 250} mood="dusk" sun={plan ? 0.12 : 0.5}>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 6 }}>
         <T v="label" c="muted">{evening === tonight ? 'Tonight' : `${fmtWeekdayLong(evening)} night`}, {fmtDate(evening)}</T>
         <T v="title" heading style={{ maxWidth: 310 }}>{plan ? `Wind down at ${fmtClock(plan.windDownAt, plan.input.zone)}.` : 'Work back from the morning.'}</T>
@@ -235,7 +236,7 @@ function Planner({ evening, tonight, reuse }: { evening: string; tonight: string
         ) : (
           <Button kind="quiet" icon="plus" label="Add something that runs late" onPress={() => edit({ lateEvent: { label: '', clock: '23:00' } })} />
         )}
-        <ZonePicker label={`Waking up in ${zoneCity(input.zone)}`} value={input.zone} onChange={(zone) => edit({ zone, useLaterWake: false })} />
+        <ZonePicker value={input.zone} onChange={(zone) => edit({ zone, useLaterWake: false })} />
       </Section>
 
       {stored && stored.status !== 'cancelled' ? (

@@ -4,7 +4,7 @@ Read this first when resuming. Last updated Dec 24, 2026.
 
 ## State
 
-Every milestone that can be built without an Apple device or a server is built. All checks pass. Branch: `claude/blissful-ptolemy-ce4h1h`. Nothing is deployed.
+Every milestone that can be built without an Apple device or a server is built. All checks pass. Branch: `claude/blissful-ptolemy-ce4h1h`. The app isn't deployed. A shared preview is at https://claude.ai/artifact/MTY4rwJnHxKcPiPg7nzsow, private until its owner shares it.
 
 | Area | Status |
 |---|---|
@@ -35,6 +35,7 @@ See `README.md`. In short: `npm run check`, then `npm run preview` and `npm run 
 - 11 browser journeys against the production web build: plan and revise, patterns and deleted labels, offline restart, league from publish to rematch to close, experiment, shared group, midnight rollover, profile isolation, keyboard and drag, solo week, ties and missing players.
 - Layout at 320, 390 and 430 px, plus the largest in-app text size at 320 and 390.
 - Screens reviewed by eye, including less common states.
+- The shared preview in a locked-down test frame (`npm run e2e:artifact`). Not checked on claude.ai itself.
 
 ## Not verified
 

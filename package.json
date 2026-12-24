@@ -11,8 +11,10 @@
     "lint": "eslint . --max-warnings 0",
     "test": "node --test \"src/domain/__tests__/*.test.ts\" reference/targets.test.mjs",
     "build:web": "expo export --platform web && node scripts/precache.mjs",
+    "build:artifact": "npm run build:web && node scripts/artifact.mjs",
     "preview": "node scripts/serve.mjs",
     "e2e": "node e2e/run.mjs",
+    "e2e:artifact": "node e2e/artifact.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build:web"
   },
   "dependencies": {

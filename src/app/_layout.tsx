@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { boot, useStore } from '@/store/store';
 import { font } from '@/ui/theme';
+import { inArtifact } from '@/features/host.ts';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -28,7 +29,7 @@ export default function RootLayout() {
   useEffect(() => {
     void boot();
     // Keeps the exported browser preview usable offline.
-    if (Platform.OS === 'web' && !__DEV__ && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if (Platform.OS === 'web' && !__DEV__ && !inArtifact && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {});
   }, []);
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

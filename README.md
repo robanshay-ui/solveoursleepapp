@@ -17,6 +17,12 @@ Choose **Explore the demo** for made-up data on a fixed clock (Thu, Dec 24, 2026
 
 For live reload, run `npm run web`.
 
+## Shared preview
+
+`npm run build:artifact` writes `dist-artifact/`, a copy that runs inside a claude.ai artifact. `npm run e2e:artifact` checks it in a locked-down frame. To update the shared preview, publish `index.html`, `route.js`, `app.js` and the four fonts to the artifact listed in `progress.md`. The `.png` files aren't needed.
+
+Everyone who opens it gets their own data in their own browser. It has no offline cache, and export copies text instead of downloading a file.
+
 ## iPhone
 
 ```sh

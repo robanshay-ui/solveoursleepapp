@@ -11,7 +11,7 @@
     "ios": { "supportsTablet": false, "bundleIdentifier": "app.daybreak.dev" },
     "android": { "package": "app.daybreak.dev", "adaptiveIcon": { "backgroundColor": "#123439", "foregroundImage": "./assets/icon-foreground.png" } },
     "web": { "output": "single", "bundler": "metro", "favicon": "./assets/favicon.png", "themeColor": "#F8F6EE", "backgroundColor": "#DCDCD4" },
-    "plugins": ["expo-router", ["expo-splash-screen", { "backgroundColor": "#F8F6EE", "image": "./assets/splash.png", "imageWidth": 120 }], "expo-font"],
+    "plugins": [["expo-router", { "asyncRoutes": false }], ["expo-splash-screen", { "backgroundColor": "#F8F6EE", "image": "./assets/splash.png", "imageWidth": 120 }], "expo-font"],
     "experiments": { "typedRoutes": true }
   }
 }

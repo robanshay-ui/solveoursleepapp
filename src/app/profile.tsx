@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Share } from 'react-native';
 
 import { deleteTag } from '@/domain/actions.ts';
+import { inArtifact } from '@/features/host.ts';
 import { nightsByWake } from '@/domain/stats.ts';
 import { ZonePicker } from '@/features/zone-picker.tsx';
 import { plural } from '@/features/words.ts';
@@ -29,7 +30,11 @@ export default function Profile() {
   const exportAll = async () => {
     const json = JSON.stringify({ app: 'daybreak', profile: kind, exportedAt: new Date().toISOString(), data }, null, 2);
     try {
-      if (Platform.OS === 'web') {
+      if (inArtifact) {
+        // Downloads are blocked there.
+        await navigator.clipboard.writeText(json);
+        setStatus('Copied as text. Paste it into a file to keep it.');
+      } else if (Platform.OS === 'web') {
         const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
         const a = document.createElement('a');
         a.href = url;

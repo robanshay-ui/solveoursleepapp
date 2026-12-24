@@ -3,6 +3,6 @@ const expo = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expo,
-  { ignores: ['dist/*', 'reference/*', '.expo/*', 'public/*'] },
+  { ignores: ['dist/*', 'dist-artifact/*', 'reference/*', '.expo/*', 'public/*'] },
   { files: ['src/domain/**/*.ts'], rules: { 'import/namespace': 'off' } },
 ]);

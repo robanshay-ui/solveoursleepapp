@@ -7,7 +7,8 @@ An iPhone-first sleep planner, private pattern finder and five-night league. Exp
 Needs Node 22.18 or newer.
 
 ```sh
-cd daybreak
+git clone https://github.com/robanshay-ui/solveoursleepapp.git
+cd solveoursleepapp
 npm ci
 npm run build:web
 npm run preview        # http://localhost:4173
@@ -55,3 +56,10 @@ SHOTS=/tmp/shots npm run e2e
 | `src/app` | Screens (expo-router) |
 | `e2e` | Browser tests |
 | `reference` | The original specification, scoring code and fixture, unmodified |
+
+## Working together
+
+- Start a branch for each change and open a pull request into `main`.
+- Run `npm run check` and `npm run e2e` before asking for review.
+- Update `progress.md` when something is finished or decided, so nobody has to ask where things stand.
+- This repository is public. Don't commit real sleep records, exports or keys.

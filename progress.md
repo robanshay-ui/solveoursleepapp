@@ -4,7 +4,7 @@ Read this first when resuming. Last updated Dec 24, 2026.
 
 ## State
 
-Every milestone that can be built without an Apple device or a server is built. All checks pass. Branch: `claude/blissful-ptolemy-ce4h1h`. The app isn't deployed. A shared preview is at https://claude.ai/artifact/MTY4rwJnHxKcPiPg7nzsow, private until its owner shares it.
+Every milestone that can be built without an Apple device or a server is built. All checks pass. Work happens in `solveoursleepapp`, on `main`. It was moved here from a side branch of another repository, which is no longer updated. The app isn't deployed. A shared preview is at https://claude.ai/artifact/MTY4rwJnHxKcPiPg7nzsow, private until its owner shares it.
 
 | Area | Status |
 |---|---|

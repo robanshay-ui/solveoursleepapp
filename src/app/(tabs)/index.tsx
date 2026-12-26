@@ -7,6 +7,7 @@ import { savedPlan } from '@/domain/plan.ts';
 import { slateResults } from '@/domain/league.ts';
 import { changeVsPrior, nightsByWake, overnight } from '@/domain/stats.ts';
 import { addDays, fmtClock, fmtDate, fmtDay, fmtDuration, fmtWeekdayLong, sayDuration } from '@/domain/time.ts';
+import { healthAvailable } from '@/features/health';
 import { nextStep } from '@/features/next.ts';
 import { ENERGY, reportWord, sourceWord } from '@/features/words.ts';
 import { update, useClock, useData } from '@/store/store';
@@ -108,6 +109,7 @@ export default function Today() {
 
       {!log ? (
         <Section first>
+          {healthAvailable() ? <Button kind="outline" label="Bring in from Apple Health" onPress={() => router.push('/health')} /> : null}
           <Button kind="quiet" label="Skip it and plan tonight" onPress={() => router.push('/tonight')} />
           {Object.values(data.logs).length === 0 ? (
             <T c="muted">
@@ -160,7 +162,7 @@ export default function Today() {
           <Row left="Put things away" right={reportWord(log.putAway, log.zone)} />
           {log.energy ? <Row left="Energy" right={ENERGY.find((e) => e.value === log.energy)!.label} /> : null}
           <Row left="Labels" right={(data.tagLinks[evening] ?? []).map((t) => data.tagDefs[t]?.label).filter(Boolean).join(', ') || 'None'} />
-          <Row left="See or correct it" detail={`${sourceWord(log.source)} for the night into ${fmtDay(log.wakeDate)}`} onPress={() => router.push(`/night/${evening}`)} last />
+          <Row left="See or correct it" detail={`${sourceWord(log)} for the night into ${fmtDay(log.wakeDate)}`} onPress={() => router.push(`/night/${evening}`)} last />
         </Section>
       ) : null}
       <T v="small" c="muted" style={{ paddingTop: 4 }}>

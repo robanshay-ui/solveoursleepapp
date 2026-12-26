@@ -93,7 +93,7 @@ export function SubScreen({ children, title, palette = day, footer }: { children
   );
 }
 
-export function useGoBack(fallback: '/' | '/patterns' | '/league' | '/tonight' = '/') {
+export function useGoBack(fallback: '/' | '/patterns' | '/league' | '/tonight' | '/profile' = '/') {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace(fallback));
 }

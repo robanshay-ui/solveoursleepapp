@@ -1,12 +1,13 @@
 /** Lists every exported file in the service worker so the preview works offline after one visit. */
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const all = (await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((f) => f.isFile())
-  .map((f) => `${f.parentPath}/${f.name}`.replace(/\/+/g, '/').slice(dist.length))
+  .map((f) => relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/'))
   .filter((f) => !['sw.js', 'metadata.json', 'index.html'].includes(f))
   .sort();
 const html = await readFile(`${dist}index.html`);

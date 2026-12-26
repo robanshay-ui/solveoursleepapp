@@ -19,7 +19,7 @@ const migrations: Record<number, (repo: RepoName, data: unknown) => unknown> = {
 export function newSettings(zone: string, now: number, extra: Partial<Settings> = {}): Settings {
   return {
     zone, nickname: '', defaultWake: '07:30', inBedMin: 480, windDownMin: 30, textScale: 1, reduceMotion: false,
-    demoNow: null, replays: 0, conceptInterest: null, createdAt: now, ...extra,
+    demoNow: null, replays: 0, conceptInterest: null, health: null, createdAt: now, ...extra,
   };
 }
 

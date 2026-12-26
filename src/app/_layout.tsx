@@ -48,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="log" options={{ presentation: 'modal', title: 'Morning log' }} />
           <Stack.Screen name="demo" options={{ presentation: 'modal', title: 'Demo controls' }} />
           <Stack.Screen name="profile" options={{ title: 'Profile and privacy' }} />
+          <Stack.Screen name="health" options={{ title: 'Apple Health' }} />
           <Stack.Screen name="compare" options={{ title: 'Compare nights' }} />
           <Stack.Screen name="concept" options={{ title: 'Plus concept' }} />
           <Stack.Screen name="night/[id]" options={{ title: 'Night' }} />

@@ -13,6 +13,8 @@ export type Settings = {
   /** Times a prior routine was reused. Gates the paid concept preview. */
   replays: number;
   conceptInterest: 'interested' | 'not-interested' | null;
+  /** Last Apple Health import. Null until the first one. */
+  health: { sourceId: string; importedAt: number } | null;
   createdAt: number;
 };
 
@@ -60,7 +62,9 @@ export type SleepLog = {
   asleepAt: number | null;
   wokeAt: number | null;
   awakeMinutes: number | null;
-  source: 'manual' | 'demo';
+  source: 'manual' | 'demo' | 'health';
+  /** The app or device behind an Apple Health record. */
+  sourceName?: string;
   /** When things were put away. */
   putAway: TimeReport | null;
   /** When they tried to sleep. This is not sleep onset. */

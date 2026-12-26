@@ -80,6 +80,8 @@ export function checkLog(i: LogInput, now: number): LogError | null {
 /** One overnight record per evening. Saving again corrects it in place. */
 export function saveLog(data: Data, i: LogInput, now: number, source: SleepLog['source'] = 'manual'): Data {
   const old = overnight(data, i.eveningId);
+  // Adding a feeling or a label to an imported night doesn't make its sleep hand-entered.
+  const imported = source === 'manual' && old?.source === 'health' && old.asleepAt === i.asleepAt && old.wokeAt === i.wokeAt && old.awakeMinutes === i.awakeMinutes;
   const log: SleepLog = {
     id: old?.id ?? newId('log', now),
     kind: 'overnight',
@@ -90,7 +92,8 @@ export function saveLog(data: Data, i: LogInput, now: number, source: SleepLog['
     asleepAt: i.asleepAt,
     wokeAt: i.wokeAt,
     awakeMinutes: i.awakeMinutes,
-    source,
+    source: imported ? 'health' : source,
+    ...(imported && old.sourceName ? { sourceName: old.sourceName } : {}),
     putAway: i.putAway,
     attempt: i.attempt,
     energy: i.energy,

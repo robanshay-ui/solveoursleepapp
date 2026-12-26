@@ -61,7 +61,7 @@ async function open({ at, width = 390, height = 844, sw = 'block' } = {}) {
 }
 
 // Seven plot columns cannot each be 44 wide on a 320 screen. The full-size earlier and later buttons do the same job.
-const LAYOUT = ['/', '/patterns', '/league', '/tonight', '/log', '/night/2026-12-21', '/night/2026-12-15', '/compare?a=home&b=away-game', '/experiment/new', '/league/new', '/league/lg_demo_past', '/league/lg_demo_shared', '/profile', '/demo', '/concept'];
+const LAYOUT = ['/', '/patterns', '/league', '/tonight', '/log', '/night/2026-12-21', '/night/2026-12-15', '/compare?a=home&b=away-game', '/experiment/new', '/league/new', '/league/lg_demo_past', '/league/lg_demo_shared', '/profile', '/health', '/demo', '/concept'];
 
 const layout = (width, scale) => async () => {
   const t = await open({ width });
@@ -418,6 +418,48 @@ const tests = {
     await t.page.clock.setFixedTime(NY('2027-01-03T15:00:00'));
     await t.page.reload();
     await t.see('0 nights in, 5 unknown.');
+    return t;
+  },
+
+  'apple health: sample import, conflicts and league privacy': async () => {
+    const t = await open();
+    await t.demo();
+    const before = await t.repo('demo:logs');
+    await t.go('/profile');
+    await t.button(/^Apple Health/).click();
+    await t.button('Try it with sample data').click();
+    await t.see('Ready to add');
+    await t.see('You already logged these');
+    await t.radio('Sleep source', 'Sample phone');
+    await t.see(/only records time in bed/);
+    await t.radio('Sleep source', 'Sample watch');
+    await t.page.getByRole('switch', { name: /Sun, Nov.22 night/ }).click();
+    await t.button('Add 2 nights').click();
+    await t.see('Where your data comes from');
+    const after = await t.repo('demo:logs');
+    const added = Object.values(after).filter((l) => l.source === 'health');
+    assert.deepEqual(added.map((l) => l.eveningId).sort(), ['2026-11-20', '2026-11-21']);
+    assert.ok(added.every((l) => l.attempt === null && l.sourceName === 'Sample watch'));
+    for (const id of Object.keys(before)) assert.deepEqual(after[id], before[id]);
+    await t.go('/night/2026-11-20');
+    await t.see(/From Sample watch in Apple Health/);
+    // Adding a feeling keeps the source. Nothing about the sleep was typed.
+    await t.button('Correct this record').click();
+    await t.radio('Morning energy', 'Rested');
+    await t.button('Save changes').click();
+    await t.see(/From Sample watch in Apple Health/);
+    await t.go('/health');
+    await t.button('Try it with sample data').click();
+    await t.see(/2 nights already up to date/);
+    return t;
+  },
+
+  'apple health: a browser profile says it needs an iPhone': async () => {
+    const t = await open();
+    await t.local();
+    await t.go('/health');
+    await t.see(/Apple Health is only on iPhone/);
+    await t.gone('Read my sleep');
     return t;
   },
 

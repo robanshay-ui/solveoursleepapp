@@ -7,7 +7,8 @@ export const ENERGY: { value: Energy; label: string }[] = [
   { value: 'rested', label: 'Rested' },
 ];
 export const energyWord = (e: Energy | null) => ENERGY.find((x) => x.value === e)?.label ?? 'Not recorded';
-export const sourceWord = (s: SleepLog['source']) => (s === 'demo' ? 'Synthetic demo record' : 'Entered by you');
+export const sourceWord = (l: Pick<SleepLog, 'source' | 'sourceName'>) =>
+  l.source === 'demo' ? 'Synthetic demo record' : l.source === 'health' ? `From ${l.sourceName ?? 'a device'} in Apple Health` : 'Entered by you';
 export function reportWord(r: TimeReport | null, zone: string): string {
   if (!r) return 'Not recorded';
   if (r.kind === 'unknown') return 'Unknown';

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Share } from 'react-native';
 
 import { deleteTag } from '@/domain/actions.ts';
+import { healthAvailable } from '@/features/health';
 import { inArtifact } from '@/features/host.ts';
 import { nightsByWake } from '@/domain/stats.ts';
 import { ZonePicker } from '@/features/zone-picker.tsx';
@@ -92,7 +93,7 @@ export default function Profile() {
       <Section style={{ gap: 0 }}>
         <T v="head" heading style={{ marginBottom: 6 }}>Where your data comes from</T>
         <Row left="Entered by hand" right="On" />
-        <Row left="Apple Health and wearables" detail="Not built yet. It needs testing on a real iPhone before we claim it works" right="Not available" last />
+        <Row left="Apple Health" detail={demo ? 'Try importing with made-up nights' : healthAvailable() ? 'Nights from your watch or another sleep app' : 'Only on iPhone'} onPress={() => router.push('/health')} last />
       </Section>
 
       <Section>

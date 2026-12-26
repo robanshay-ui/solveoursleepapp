@@ -31,6 +31,13 @@ npm run ios            # needs a Mac with Xcode
 npm start              # or open in a development build on a phone
 ```
 
+Apple Health needs a development build. Expo Go can't read it. From Windows, build in the cloud with a paid Apple Developer account and an Expo account:
+
+```sh
+npx eas-cli device:create                                  # register the iPhone
+npx eas-cli build --platform ios --profile development
+```
+
 Neither has been run yet. See "Not verified" in `progress.md`.
 
 ## Checks

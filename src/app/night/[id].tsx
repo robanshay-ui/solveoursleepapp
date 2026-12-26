@@ -36,7 +36,7 @@ export default function NightDetail() {
       {log ? (
         <>
           <T v="figure" num>{log.sleepMinutes === null ? 'No sleep time' : fmtDuration(log.sleepMinutes)}</T>
-          <T c="muted">{log.sleepMinutes === null ? 'You logged this night without a duration.' : 'Estimated sleep.'} {sourceWord(log.source)}.</T>
+          <T c="muted">{log.sleepMinutes === null ? 'You logged this night without a duration.' : 'Estimated sleep.'} {sourceWord(log)}.</T>
           <Section first style={{ gap: 0 }}>
             <Row left="Put things away" right={reportWord(log.putAway, zone)} />
             <Row left="Tried to sleep" right={reportWord(log.attempt, zone)} />
@@ -92,7 +92,7 @@ export default function NightDetail() {
           <T v="head" heading>Naps on {fmtDate(wakeDate)}</T>
           <T v="small" c="muted">Listed on their own. They never change overnight averages.</T>
           {dayNaps.map((n) => (
-            <Row key={n.id} left={fmtDuration(n.sleepMinutes ?? 0)} detail={sourceWord(n.source)} right={<Button kind="danger" label="Remove" onPress={() => update((d) => deleteLog(d, n.id))} />} />
+            <Row key={n.id} left={fmtDuration(n.sleepMinutes ?? 0)} detail={sourceWord(n)} right={<Button kind="danger" label="Remove" onPress={() => update((d) => deleteLog(d, n.id))} />} />
           ))}
           {nap === null ? (
             <Button kind="outline" label="Add a nap" onPress={() => setNap(20)} />

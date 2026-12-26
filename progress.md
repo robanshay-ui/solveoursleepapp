@@ -1,6 +1,6 @@
 # Progress
 
-Read this first when resuming. Last updated Dec 24, 2026.
+Read this first when resuming. Last updated Dec 25, 2026.
 
 ## State
 
@@ -16,13 +16,13 @@ Every milestone that can be built without an Apple device or a server is built. 
 | League: slate, lock, play, close, publish, withdraw, rematch, solo week, shared challenge, recap card | Done, **simulated players only** |
 | Personal and demo profiles, reset, export, damaged-storage recovery | Done |
 | Plus concept | Copy only, no checkout |
-| HealthKit | **Not started.** Needs a Mac, a development build and a real device |
+| Apple Health import | Built, **never run on an iPhone**. Night logic is unit tested and the screen is browser tested with sample data. Next step is a development build on a real device |
 | Accounts, real groups, server-side deadline | **Not started.** Needs a backend decision |
 
 ## Next task
 
 1. Run on a physical iPhone and work through "Not verified" below. This comes before any new feature.
-2. HealthKit read proof. An empty result must not be read as a denied permission.
+2. Prove the Apple Health import on that iPhone: permission prompt, refusal, no data, real sources, and entries added by hand in the Health app. An empty result must not be read as a denied permission.
 3. Decide on a backend before promising real groups. The deadline lock and the everyone-consents rule only mean something on a server.
 
 ## Commands
@@ -31,14 +31,15 @@ See `README.md`. In short: `npm run check`, then `npm run preview` and `npm run 
 
 ## Verified
 
-- 32 unit tests, including the reference tests: daylight-saving gaps and repeats, score boundaries, ties, missing players, consent, withdrawal, storage versions.
-- 11 browser journeys against the production web build: plan and revise, patterns and deleted labels, offline restart, league from publish to rematch to close, experiment, shared group, midnight rollover, profile isolation, keyboard and drag, solo week, ties and missing players.
+- 43 unit tests, including the reference tests: daylight-saving gaps and repeats, score boundaries, ties, missing players, consent, withdrawal, storage versions.
+- 13 browser journeys against the production web build: plan and revise, patterns and deleted labels, offline restart, league from publish to rematch to close, experiment, shared group, midnight rollover, profile isolation, keyboard and drag, solo week, ties and missing players.
 - Layout at 320, 390 and 430 px, plus the largest in-app text size at 320 and 390.
 - Screens reviewed by eye, including less common states.
 - The shared preview in a locked-down test frame (`npm run e2e:artifact`). Not checked on claude.ai itself.
 
 ## Not verified
 
+- `src/features/health.ios.ts` against real HealthKit. It type-checks and bundles, and the generated iOS settings ask for sleep reading only. No native build has been made.
 - iOS or Android at all: native fonts, safe areas, keyboard, share sheet, `Intl` time zones in Hermes.
 - VoiceOver and TalkBack. Labels and roles exist and keyboard use is tested in a browser only.
 - The phone's own text size setting. Only the in-app size is tested.
@@ -52,6 +53,10 @@ See `README.md`. In short: `npm run check`, then `npm run preview` and `npm run 
 - Going to bed early scores the same as on time. There is no bonus for longer sleep.
 - One withdrawn or missing consent hides the whole board, so nobody can be worked out by elimination.
 - The demo's clock times, energy ratings and most plans were invented. The specification's fixture only gives wake date, label and duration for most nights.
+- Apple Health import reads one source at a time, never counts time in bed as sleep, and leaves out naps and daytime sleep. A daytime sleeper gets nothing from it yet.
+- Sleep entered by hand stays unless the person switches that night to the imported one.
+- Import never fills in when someone tried to sleep, so league scores stay self-reported.
+- Import runs only when asked. A deleted night is offered again next time.
 - The solo week in personal profiles is an addition to the specification.
 - Expo's servers were unreachable, so package versions are pinned from `expo/bundledNativeModules.json`. Run `npx expo install --check` when online.
 
